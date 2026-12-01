@@ -4,6 +4,9 @@ import {
   CASE_STUDY_LIVE,
   CASE_STUDY_MODIFIED,
   CASE_STUDY_PATH,
+  NAJIK_DATE,
+  NAJIK_LIVE,
+  NAJIK_PATH,
   SERVICES_PATH,
   SITE_URL,
 } from "@/lib/site";
@@ -41,6 +44,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.8,
           },
         ]
+      : []),
+    ...(NAJIK_LIVE
+      ? [{ url: `${SITE_URL}${NAJIK_PATH}`, lastModified: new Date(`${NAJIK_DATE}T00:00:00Z`), changeFrequency: "yearly" as const, priority: 0.8 }]
       : []),
     ...(posts.length
       ? [

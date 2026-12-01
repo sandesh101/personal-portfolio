@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CASE_STUDY_BUTTON, CASE_STUDY_PATH, ext, LINKS } from "@/lib/site";
+import { CASE_STUDY_BUTTON, CASE_STUDY_PATH, ext, LINKS, NAJIK_LIVE, NAJIK_PATH } from "@/lib/site";
+import { HoverPreview } from "../HoverPreview";
 import { ShowcaseVideo } from "../ShowcaseVideo";
 
 const facts = [
@@ -21,14 +22,16 @@ const more = [
     kind: "CLI · npm",
     cta: "npm ↗",
     href: LINKS.routesPostmanNpm,
+    image: "/work/preview-express.webp",
   },
   {
     name: "Najik Services",
     desc: "Home-service platform connecting Kathmandu households with trusted professionals.",
     role: "Built the Flutter (Bloc) mobile app and the NestJS backend, with Postgres, RabbitMQ, Firebase push notifications and SMS.",
     kind: "Platform",
-    cta: "Visit ↗",
-    href: "https://najikservices.com/",
+    cta: NAJIK_LIVE ? "Case study →" : "Visit ↗",
+    href: NAJIK_LIVE ? NAJIK_PATH : "https://najikservices.com/",
+    image: "/work/preview-najik.webp",
   },
   {
     name: "Liar's Grid",
@@ -37,6 +40,7 @@ const more = [
     kind: "Game",
     cta: "Google Play ↗",
     href: LINKS.liarsGridPlay,
+    image: "/work/preview-liar.webp",
   },
 ];
 
@@ -119,7 +123,7 @@ export function Work() {
                 data-reveal
                 href={p.href}
                 {...ext(p.href)}
-                className="group flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-line py-6 transition-colors duration-150 hover:bg-fill md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)_160px] md:gap-y-0"
+                className="group relative flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-line py-6 transition-colors duration-150 hover:z-10 hover:bg-fill md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)_160px] md:gap-y-0"
               >
                 <span className="min-w-0 flex-[1_1_100%] text-[clamp(24px,2.6vw,32px)] leading-[1.15] font-medium tracking-[-0.02em] transition-transform duration-150 ease-out group-hover:translate-x-1.5 motion-reduce:transition-none md:flex-none">
                   {p.name}
@@ -132,6 +136,7 @@ export function Work() {
                   <span>{p.kind}</span>
                   <span className="text-ink">{p.cta}</span>
                 </span>
+                <HoverPreview src={p.image} />
               </a>
             ))}
           </div>
