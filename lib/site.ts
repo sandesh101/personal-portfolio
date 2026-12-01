@@ -1,8 +1,7 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://sandeshrimal.com.np";
 
-export const SITE_TITLE =
-  "Sandesh Rimal | Flutter Developer in Nepal";
+export const SITE_TITLE = "Sandesh Rimal | Flutter Developer in Nepal";
 export const SITE_DESCRIPTION =
   "Flutter developer in Kathmandu, Nepal. I build Android and iOS apps with Flutter and NestJS backends, from idea to launch. Available for freelance projects.";
 export const SERVICES_PATH = "/services/mobile-app-development-nepal";
@@ -43,6 +42,10 @@ export function navItems(): NavItem[] {
 /** Flip to true to publish the Chynabazar case study: indexed, in the sitemap, and linked from the site. */
 export const CASE_STUDY_LIVE = true;
 export const CASE_STUDY_PATH = "/work/chynabazar";
+/** Flip to true to publish the Najik case study: indexed, in the sitemap, and linked from the site. */
+export const NAJIK_LIVE: boolean = true;
+export const NAJIK_PATH = "/work/najik-services";
+export const NAJIK_DATE = "2026-12-01";
 /** The Work button also shows while running `npm run dev`, so the draft can be reached. Never in a production build. */
 export const CASE_STUDY_BUTTON =
   CASE_STUDY_LIVE || process.env.NODE_ENV === "development";
