@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/outbox/${post.slug}`;
   const image = post.image ?? "/opengraph-image.png";
   return {
-    title: post.title,
+    title: { absolute: post.seoTitle ?? post.title },
     description: post.excerpt,
     alternates: { canonical: url },
     robots: post.sample ? { index: false } : undefined,

@@ -7,6 +7,8 @@ export type PostMeta = {
   slug: string;
   id: string;
   title: string;
+  /** Optional shorter <title> for search results (the heading keeps the full title). */
+  seoTitle?: string;
   channel: Channel;
   route: string;
   /** ISO date, YYYY-MM-DD */
@@ -48,6 +50,7 @@ function parse(file: string): Post {
     slug,
     id: String(data.id),
     title: String(data.title),
+    seoTitle: data.seoTitle ? String(data.seoTitle) : undefined,
     channel: data.channel,
     route: String(data.route),
     date: String(data.date),

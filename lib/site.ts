@@ -1,9 +1,9 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://sandeshrimal.com.np";
 
-export const SITE_TITLE = "Sandesh Rimal | Flutter Developer in Nepal";
+export const SITE_TITLE = "Sandesh Rimal | Full-Stack Flutter Developer in Nepal";
 export const SITE_DESCRIPTION =
-  "Flutter developer in Kathmandu, Nepal. I build Android and iOS apps with Flutter and NestJS backends, from idea to launch. Available for freelance projects.";
+  "Full-stack Flutter developer in Kathmandu, Nepal. I build Android and iOS apps and the backends behind them. Available for freelance projects.";
 export const SERVICES_PATH = "/services/mobile-app-development-nepal";
 
 export const EMAIL = "rimal.sandesh11@gmail.com";

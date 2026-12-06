@@ -11,3 +11,11 @@
 
 /opengraph-image.png
   Cache-Control: public, max-age=86400
+
+# Security headers on every response. Add includeSubDomains to HSTS only if every subdomain serves https.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

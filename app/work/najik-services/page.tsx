@@ -22,7 +22,7 @@ const description =
   "How Sandesh Rimal helped build Najik Services, a marketplace that connects people in the Kathmandu Valley with nearby plumbers, carpenters and more.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${title} | Sandesh Rimal` },
+  title: { absolute: title },
   description,
   alternates: { canonical: NAJIK_PATH },
   // Stays out of search until the case study is published.
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 const meta = [
-  ["Role", "Full-stack developer (Flutter and NestJS)"],
+  ["Role", "Full-stack Flutter developer"],
   ["Team", "A small product team"],
   ["Project", "In-house company product"],
   ["Status", "Platform live; mobile app publishing soon"],
