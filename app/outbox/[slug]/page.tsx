@@ -129,7 +129,9 @@ export default async function PostPage({ params }: Props) {
                 <dt className={dt}>To</dt>
                 <dd className={dd}>You</dd>
                 <dt className={dt}>Sent</dt>
-                <dd className={dd}>{formatDate(post.date)}</dd>
+                <dd className={dd}>
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                </dd>
                 <dt className={`${dt} !pt-3.5`}>Subject</dt>
                 <dd className="m-0 pt-3 pb-[18px]">
                   <h1 className="text-[clamp(34px,5vw,64px)] leading-[1.04] font-semibold tracking-[-0.035em]">
@@ -153,6 +155,9 @@ export default async function PostPage({ params }: Props) {
               )}
 
               <div className="min-w-0 max-w-[680px] flex-[1_1_560px] text-lg leading-[1.75]">
+                <p className="mb-8 font-mono text-[13px] leading-relaxed text-muted">
+                  By <Link href="/#about" className="underline underline-offset-2">Sandesh Rimal</Link>, full-stack Flutter developer in Kathmandu · <time dateTime={post.date}>{formatDate(post.date)}</time>
+                </p>
                 <div className="post">
                   <MDXRemote source={post.content} components={mdxComponents} />
                 </div>
