@@ -8,7 +8,7 @@ import { CASE_STUDY_LIVE, CASE_STUDY_PATH, EMAIL, ext, LINKS, SERVICES_PATH } fr
 
 const title = "Mobile app development in Nepal";
 const description =
-  "Full-stack Flutter developer in Kathmandu, Nepal. I build Android and iOS apps with Flutter and the NestJS backends behind them, from first screen to production.";
+  "Full-stack Flutter developer in Kathmandu. I build Android and iOS apps with Flutter and the NestJS backends behind them, from idea to store launch.";
 
 export const metadata: Metadata = {
   title,

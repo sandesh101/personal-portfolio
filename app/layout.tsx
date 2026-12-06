@@ -60,7 +60,14 @@ export const metadata: Metadata = {
     description,
     images: [previewImage.url],
   },
-  icons: { icon: "/favicon.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
@@ -116,7 +123,17 @@ const service = {
   ],
 };
 
-const graph = { "@context": "https://schema.org", "@graph": [person, service] };
+const website = {
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  url: SITE_URL,
+  name: "Sandesh Rimal",
+  description,
+  inLanguage: "en",
+  publisher: { "@id": `${SITE_URL}/#person` },
+};
+
+const graph = { "@context": "https://schema.org", "@graph": [person, service, website] };
 
 export default function RootLayout({
   children,

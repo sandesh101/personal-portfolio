@@ -8,10 +8,10 @@ import { formatDate, getPosts, getPublishedPosts, hasPublishedPosts } from "@/li
 import { EMAIL, rssAlternates } from "@/lib/site";
 
 const description =
-  "Guides and notes on building Flutter apps and NestJS APIs, and on learning both. Every post is sent like a message.";
+  "Practical guides on building Flutter apps and NestJS APIs, shipping to the app stores and learning both, from a working developer in Kathmandu.";
 
 export const generateMetadata = (): Metadata => ({
-  title: "Outbox",
+  title: { absolute: "Outbox: Flutter and NestJS guides | Sandesh Rimal" },
   robots: hasPublishedPosts() ? undefined : { index: false }, // only the layout sample exists so far
   description,
   alternates: { canonical: "/outbox", types: rssAlternates },
@@ -19,7 +19,7 @@ export const generateMetadata = (): Metadata => ({
     type: "website",
     siteName: "Sandesh Rimal",
     url: "/outbox",
-    title: "Outbox — Sandesh Rimal",
+    title: "Outbox: Flutter and NestJS guides | Sandesh Rimal",
     description,
   },
 });
