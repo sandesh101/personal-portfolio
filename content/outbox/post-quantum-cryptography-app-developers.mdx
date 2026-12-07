@@ -1,0 +1,75 @@
+---
+id: "#008"
+title: "Post-quantum cryptography for app developers: what to do now"
+seoTitle: "Post-quantum cryptography for app developers: what to do now"
+channel: Tools
+route: /notes/tools
+date: "2026-12-06"
+excerpt: "Eight big tech companies backed a US push to move to post-quantum cryptography. There is no emergency, but there is a deadline, and the first job for app developers is a crypto inventory."
+sample: false
+---
+
+**Subject:** the post-quantum push, and one afternoon of work it asks from you.
+
+Eight large tech companies have backed a push to move to post-quantum cryptography. The government says there is no immediate threat. Both statements are true at once, and the useful part for developers is the gap between them.
+
+## What happened
+
+On December 2, 2026, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle published a joint statement. It backs US guidance to move to the post-quantum cryptography standards from NIST "as soon as possible".
+
+That statement followed an NSA advisory called "Immediate Actions to Push Toward Post-Quantum". The advisory tells owners of national security systems to "immediately accelerate" their migration. The NSA cited discoveries that frontier AI companies privately disclosed to the US government. The technical details of those discoveries are not public.
+
+A separate joint statement from the Office of the National Cyber Director, the NSA and CISA says these advances "do not present an immediate and widespread threat" to current cryptography.
+
+So the message is: move faster, and do not panic.
+
+## Why it matters now
+
+The dates are what make this a planning problem instead of a news item:
+
+- Federal high-value systems need post-quantum key establishment by December 31, 2030, and post-quantum signatures by December 31, 2031.
+- NIST plans to deprecate RSA and elliptic curves by 2030 and disallow them by 2035.
+- Google, Microsoft and Cloudflare are targeting 2029.
+
+The reason for the hurry is "harvest now, decrypt later". Traffic or data that is encrypted today can be recorded today and read later, if the cryptography protecting it is broken in the future. That is why long-lived data is the main concern: anything that still needs to be secret in several years is the data to think about first.
+
+## How to prepare your app and API
+
+You are unlikely to write cryptography yourself. Your job is to know where it is used, and to make sure you can change it. Here is where I would look.
+
+**TLS.** One of the NSA's first suggested steps is moving to TLS 1.3. Check which TLS versions your NestJS server, load balancer or CDN accepts, and switch off older versions where you control the setting. If you sit behind a provider, part of the migration is theirs, so find out their plan.
+
+**JWT signing algorithms.** Look at the `alg` field in the tokens your API issues. Tokens signed with RS256 or ES256 depend on RSA or elliptic curves, and those are the two families NIST plans to deprecate by 2030. You do not need to change anything today. You do need to make the algorithm and the key ID configuration, not constants buried in code, and make your verification code able to accept more than one key. That way a later change is a rotation, not a rewrite.
+
+**Dependencies.** List every package that touches cryptography, on both sides: JWT and JOSE libraries, Dart crypto packages, TLS and certificate-pinning code, and any third-party SDK that handles keys. For each one, read its release notes and issue tracker for post-quantum plans. I have not verified which libraries support post-quantum algorithms today, so treat any claim you read, including this post, with care until you have checked the project itself.
+
+**A crypto inventory checklist**
+
+The NSA lists taking an inventory of where cryptography is used as a first step. This is a version you can run in an afternoon:
+
+- List every use of cryptography in your app and API: TLS endpoints, token and session signing, webhook signatures, password-reset and magic links, encrypted storage on the device, file encryption, certificates and pinning, CI secrets.
+- For each one, write down the algorithm, the key size or curve, the library, where the key lives and who rotates it.
+- Next to each one, write how long the data must stay secret. Anything that needs years goes to the top of the list.
+- Confirm TLS 1.3 on every public endpoint, and list the exceptions with a reason.
+- Move algorithm names and key IDs into configuration.
+- List the third parties that hold part of the chain, such as auth providers, payment gateways and your CDN, and ask each for its timeline.
+- Put a review date in your calendar, so the list does not go stale.
+
+If you teach, this makes a good exercise: have students inventory the crypto in a project they already built.
+
+## What is still unknown
+
+- **The discoveries themselves.** The NSA says frontier AI companies disclosed them privately. The technical details are not public, so nobody outside government can judge how significant they are.
+- **A timeline for any real threat.** The joint statement from the ONCD, NSA and CISA says there is no immediate, widespread threat. It does not say when that might change.
+- **Whether the dates will move.** The 2029, 2030, 2031 and 2035 dates come from guidance and company targets, and I would watch for updates.
+- **Library support.** I have not checked how far JWT, TLS and Dart or Node libraries have got with post-quantum algorithms, so I am not claiming anything about it.
+
+I am working from the public statements, not from the technical details, which have not been published. If you work in security, I would like to hear what I got wrong.
+
+## Sources
+
+- NSA advisory, "Immediate Actions to Push Toward Post-Quantum" (link to add)
+- NIST IR 8547 (link to add)
+- Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle, December 2, 2026 (link to add)
+- Joint statement from the Office of the National Cyber Director, NSA and CISA (link to add)
+- The Instagram reel by synsation\_ that inspired this post (link to add)
