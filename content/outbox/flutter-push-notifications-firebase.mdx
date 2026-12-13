@@ -1,0 +1,177 @@
+---
+id: "#009"
+title: "Push notifications in Flutter with Firebase: a step-by-step guide, no backend needed"
+seoTitle: "Flutter push notifications with Firebase (no backend needed)"
+channel: Flutter
+route: /notes/flutter
+date: "2026-12-13"
+excerpt: "Set up Firebase Cloud Messaging in a Flutter app, ask for permission, get the device token and handle messages in all three app states, then test it from the Firebase console without writing any server code."
+sample: true
+---
+
+Push notifications look like a backend job, but you can get them working in a Flutter app without writing any server code. Firebase Cloud Messaging (FCM) delivers the message, and the Firebase console can send a test one. That is enough to build and check the whole app side first, and you can add a server later when you need to send messages from your own code.
+
+This guide covers the app side: setup, permission, the device token, and what happens when a message arrives while the app is open, in the background or closed.
+
+## What you need
+
+- A Flutter project and a Firebase project.
+- An Android phone with Android 7.0 or higher and Google Play services. The Firebase documentation lists the same requirement.
+- For iOS, an APNs authentication key from the Apple Developer Member Center, uploaded to Firebase. Skip this step if you only build for Android.
+
+Test on a real phone. It is what your users have, and it is the only way to see how notifications behave in real conditions.
+
+## 1. Connect the app to Firebase
+
+Install the Firebase CLI, then log in and install the FlutterFire CLI:
+
+```bash
+firebase login
+dart pub global activate flutterfire_cli
+```
+
+From your Flutter project folder, run the configure command and pick your Firebase project:
+
+```bash
+flutterfire configure
+```
+
+It creates `lib/firebase_options.dart`. Then add the two packages:
+
+```bash
+flutter pub add firebase_core firebase_messaging
+```
+
+Initialise Firebase before `runApp`:
+
+```dart
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp());
+}
+```
+
+## 2. Ask for permission
+
+On iOS, macOS, web and Android 13 or newer, the user has to allow notifications before any message can arrive.
+
+```dart
+final messaging = FirebaseMessaging.instance;
+
+final settings = await messaging.requestPermission(
+  alert: true,
+  badge: true,
+  sound: true,
+);
+```
+
+Two details from the documentation are worth knowing:
+
+- On Android 13 and higher, you cannot tell whether the user denied the permission or has not been asked yet. A `denied` value covers both. Keep your own record of whether you have already asked.
+- Do not ask on the first screen. Ask when the user has a reason to say yes, for example right after they place an order in a shopping app.
+
+## 3. Get the device token
+
+The token identifies this app on this phone. It is what you paste into the console to send a test message.
+
+```dart
+final token = await FirebaseMessaging.instance.getToken();
+print('FCM token: $token');
+```
+
+The token can change, so listen for new ones:
+
+```dart
+FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+  // If you store tokens on a server, update it here.
+});
+```
+
+One note: the current Firebase documentation marks `getToken()` as deprecated and describes a newer route based on Firebase Installation IDs. It also says not to use both at the same time. `getToken()` is still what most tutorials and existing apps use, so check the current docs for your `firebase_messaging` version before you pick one.
+
+## 4. Handle the three app states
+
+A message can arrive in three situations, and each one is handled differently.
+
+**Foreground: the app is open and in use.**
+
+```dart
+FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  print('Data: ${message.data}');
+  if (message.notification != null) {
+    print('Title: ${message.notification?.title}');
+  }
+});
+```
+
+This is the one that surprises people. A notification message that arrives while the app is open does not show a visible notification by default, on Android or on iOS. You get the callback above and have to show something yourself, such as an in-app banner. On Android you can also create a high-priority notification channel, and a package such as `flutter_local_notifications` is commonly used for that. On iOS you can change the presentation options.
+
+**Background: the app is minimised.** The system shows the notification. To run code when a message arrives, register a handler. It has to be a top-level function, it cannot be anonymous, and it needs the `@pragma` annotation on Flutter 3.3.0 and higher:
+
+```dart
+@pragma('vm:entry-point')
+Future<void> _backgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  print('Background message: ${message.messageId}');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FirebaseMessaging.onBackgroundMessage(_backgroundHandler);
+  runApp(const MyApp());
+}
+```
+
+The handler runs in its own isolate, so you cannot update the screen from it. The documentation also warns that the device may kill the process if the work takes longer than 30 seconds.
+
+**Terminated: the app is closed.** The system shows the notification, and tapping it opens the app. Two calls tell you which message opened it:
+
+```dart
+// App was closed, and a tap on the notification opened it.
+final initial = await FirebaseMessaging.instance.getInitialMessage();
+if (initial != null) _openScreenFor(initial);
+
+// App was in the background, and a tap brought it back.
+FirebaseMessaging.onMessageOpenedApp.listen(_openScreenFor);
+```
+
+Use the message `data` to decide where to go, for example an order ID that opens the order page. `getInitialMessage()` returns the message once and then clears it.
+
+## 5. Send a test message from the console
+
+You do not need a server for this.
+
+1. Run the app on your phone and allow notifications.
+2. Put the app in the background.
+3. Open the Firebase console, go to Messaging, and create a new campaign of type Notifications.
+4. Enter a title and text.
+5. Choose Send test message, paste the token from step 3, and press Test.
+
+If the notification appears, the whole chain works. Then try the other two states: open the app and send another, and close the app and send another.
+
+## When the message does not arrive
+
+- **The user force-quit the app.** On Android, a force-quit from the device settings means messages stop until the user opens the app again. On iOS, swiping the app away in the app switcher stops background messages the same way.
+- **Permission was denied.** On Android 13 and higher, check that you asked and that the user said yes.
+- **The token is old.** Copy a fresh one from the log.
+- **iOS only: the APNs key is missing.** Upload it in the Firebase console.
+- **Phone settings.** Some phone brands limit background apps to save battery. I have not tested this across brands, and the Firebase documentation does not cover it, so test on the cheaper phones your users actually own.
+
+## What comes next
+
+Once the app side works, you can send to groups of users with topics, or send from your own backend with the Firebase Admin SDK. Both build on what you set up here. I have not covered them in this guide.
+
+## Sources
+
+- Firebase documentation, "Set up Firebase Cloud Messaging in a Flutter app" (https://firebase.google.com/docs/cloud-messaging/flutter/get-started)
+- Firebase documentation, "Receive messages in a Flutter app" (https://firebase.google.com/docs/cloud-messaging/flutter/receive-messages)
+- Firebase documentation, "Add Firebase to your Flutter app" (https://firebase.google.com/docs/flutter/setup)
